@@ -12,9 +12,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.httpx_client import get_async_client
 from homeassistant.helpers import llm
+from homeassistant.util import dt as dt_util
 
 from .const import CONF_CHAT_MODEL, CONF_YOLO_MODE, LOGGER
 from .dashboard_safety import validate_view_change_request
+from .list_due import resolve_due
 from .internet_lookup import (
     collapse_whitespace,
     extract_page_text,
@@ -1599,7 +1601,9 @@ class ManageListTool(AiSubscriptionAssistTool):
     description = (
         "Add, complete, or get items from todo lists (including shopping lists). "
         "Uses the todo domain services. If no entity_id is provided, "
-        "auto-detects the shopping list entity."
+        "auto-detects the shopping list entity. "
+        "For reminders, add the item now with a due time (due, "
+        "due_in_minutes or due_in_days) instead of scheduling a command to add it later."
     )
 
     parameters = vol.Schema(
@@ -1615,6 +1619,25 @@ class ManageListTool(AiSubscriptionAssistTool):
             vol.Optional(
                 "entity_id",
                 description="Todo list entity_id (for todo domain). If not provided, uses shopping_list.",
+            ): str,
+            vol.Optional(
+                "due",
+                description=(
+                    "For add: when the item is due, as a local date "
+                    "(YYYY-MM-DD) or date and time (YYYY-MM-DDTHH:MM)"
+                ),
+            ): str,
+            vol.Optional(
+                "due_in_minutes",
+                description="For add: minutes from now until the item is due, for relative times like 'in 1 hour'",
+            ): int,
+            vol.Optional(
+                "due_in_days",
+                description="For add: days from today until the item is due, with no time (1 = tomorrow)",
+            ): int,
+            vol.Optional(
+                "description",
+                description="For add: optional longer note for the item",
             ): str,
         }
     )
@@ -1663,12 +1686,34 @@ class ManageListTool(AiSubscriptionAssistTool):
             if action == "add":
                 if not item:
                     return {"error": "item is required for add"}
+                try:
+                    due_data = resolve_due(
+                        args.get("due"),
+                        args.get("due_in_minutes"),
+                        dt_util.now(),
+                        args.get("due_in_days"),
+                    )
+                except ValueError as err:
+                    return {"error": str(err)}
+                service_data: dict[str, Any] = {
+                    "entity_id": entity_id,
+                    "item": item,
+                    **due_data,
+                }
+                if args.get("description"):
+                    service_data["description"] = args["description"]
                 await hass.services.async_call(
-                    "todo", "add_item",
-                    {"entity_id": entity_id, "item": item},
-                    blocking=True,
+                    "todo", "add_item", service_data, blocking=True
                 )
-                return {"success": True, "action": "added", "item": item, "entity_id": entity_id}
+                result: dict[str, Any] = {
+                    "success": True,
+                    "action": "added",
+                    "item": item,
+                    "entity_id": entity_id,
+                }
+                for key, value in due_data.items():
+                    result[key] = value.isoformat()
+                return result
 
             elif action == "complete":
                 if not item:
