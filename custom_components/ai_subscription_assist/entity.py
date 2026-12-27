@@ -277,10 +277,10 @@ def _convert_content(
                 "assistant" if external_tool else "user"
             ):
                 messages.append(
-                    MessageParam(
-                        role="assistant" if external_tool else "user",
-                        content=[tool_result_block],
-                    )
+                    {
+                        "role": "assistant" if external_tool else "user",
+                        "content": [tool_result_block],
+                    }
                 )
             elif isinstance(messages[-1]["content"], str):
                 messages[-1]["content"] = [
@@ -293,10 +293,10 @@ def _convert_content(
             # Combine consequent user messages
             if not messages or messages[-1]["role"] != "user":
                 messages.append(
-                    MessageParam(
-                        role="user",
-                        content=content.content,
-                    )
+                    {
+                        "role": "user",
+                        "content": content.content,
+                    }
                 )
             elif isinstance(messages[-1]["content"], str):
                 messages[-1]["content"] = [
@@ -311,10 +311,10 @@ def _convert_content(
             # Combine consequent assistant messages
             if not messages or messages[-1]["role"] != "assistant":
                 messages.append(
-                    MessageParam(
-                        role="assistant",
-                        content=[],
-                    )
+                    {
+                        "role": "assistant",
+                        "content": [],
+                    }
                 )
 
             if isinstance(content.native, ThinkingBlock):
