@@ -65,6 +65,14 @@ class AiSubscriptionAssistSubentryAPI(llm.API):
             extra_lines.append("- Use `get_logbook` to answer questions about recent events.")
         if "get_statistics" in tool_names:
             extra_lines.append("- Use `get_statistics` for aggregated sensor/energy data over time.")
+        if "manage_list" in tool_names:
+            extra_lines.append(
+                "- Use `manage_list` to add to-do items that have a due date or time, "
+                "including reminders (\"remind me to X in 1 hour\", \"tomorrow\"). "
+                "Add the item now with `due`, `due_in_minutes` or `due_in_days`: "
+                "do not use `HassListAddItem` for these, and never use "
+                "`schedule_command` to add a list item later."
+            )
         if "render_template" in tool_names:
             extra_lines.append("- Use `render_template` to compute answers with Jinja templates.")
         if "modify_dashboard" in tool_names:

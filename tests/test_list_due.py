@@ -68,3 +68,36 @@ def test_aware_datetime_kept() -> None:
 def test_invalid(due: str | None, minutes: int | None, days: int | None) -> None:
     with pytest.raises(ValueError):
         resolve_due(due, minutes, NOW, days)
+
+
+match_todo_list = list_due.match_todo_list
+
+LISTS = [
+    ("todo.reminders_tasks", "Jason Reminders Tasks"),
+    ("todo.mandy_reminders_tasks", "Mandy Reminders Tasks"),
+    ("todo.house_tasks", "House Tasks"),
+    ("todo.shopping_list", "Shopping List"),
+]
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("todo.reminders_tasks", "todo.reminders_tasks"),
+        ("Jason Reminders Tasks", "todo.reminders_tasks"),
+        ("jason reminders", "todo.reminders_tasks"),
+        ("Mandy's reminders list", "todo.mandy_reminders_tasks"),
+        ("house", "todo.house_tasks"),
+        ("shopping", "todo.shopping_list"),
+        ("garage", None),
+        ("todo.jason_reminders_tasks", "todo.reminders_tasks"),
+        ("todo.garage", None),
+    ],
+)
+def test_match_todo_list(query: str, expected: str | None) -> None:
+    assert match_todo_list(query, LISTS) == expected
+
+
+def test_match_todo_list_ambiguous() -> None:
+    with pytest.raises(ValueError):
+        match_todo_list("reminders", LISTS)

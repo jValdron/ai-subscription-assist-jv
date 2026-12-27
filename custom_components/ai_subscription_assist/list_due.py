@@ -1,4 +1,4 @@
-"""Turn a list item's due arguments into todo.add_item service data."""
+"""Helpers for manage_list: due fields and to-do list lookup."""
 
 from __future__ import annotations
 
@@ -59,3 +59,49 @@ def resolve_due(
     if when.tzinfo is None:
         when = when.replace(tzinfo=now.tzinfo)
     return {"due_datetime": when}
+
+
+def _normalize_list_name(name: str) -> str:
+    words = name.casefold().replace("'s ", " ").split()
+    while words and words[-1] in {"list", "tasks", "todo", "to-do"}:
+        words.pop()
+    return " ".join(words)
+
+
+def match_todo_list(query: str, lists: list[tuple[str, str]]) -> str | None:
+    """Return the entity_id of the to-do list that `query` names.
+
+    `lists` holds (entity_id, friendly name) pairs. `query` may be an
+    entity_id or a name; names match without regard to case or a trailing
+    "list" or "tasks", so "Jason Reminders" finds "Jason Reminders Tasks".
+    Raises ValueError when the name fits more than one list.
+    """
+    text = query.strip()
+    for entity_id, _name in lists:
+        if entity_id == text:
+            return entity_id
+    if text.startswith("todo."):
+        # A guessed entity_id: match it as the name it was made from.
+        text = text.removeprefix("todo.").replace("_", " ")
+
+    folded = text.casefold()
+    exact = [eid for eid, name in lists if name.casefold() == folded]
+    if len(exact) == 1:
+        return exact[0]
+
+    wanted = _normalize_list_name(text)
+    if not wanted:
+        return None
+    normalized = [eid for eid, name in lists if _normalize_list_name(name) == wanted]
+    if len(normalized) == 1:
+        return normalized[0]
+
+    partial = [eid for eid, name in lists if wanted in _normalize_list_name(name)]
+    if len(partial) == 1:
+        return partial[0]
+    matches = exact or normalized or partial
+    if len(matches) > 1:
+        raise ValueError(
+            f"'{query}' matches more than one list: {', '.join(sorted(matches))}"
+        )
+    return None

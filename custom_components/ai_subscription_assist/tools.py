@@ -16,7 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_CHAT_MODEL, CONF_YOLO_MODE, LOGGER
 from .dashboard_safety import validate_view_change_request
-from .list_due import resolve_due
+from .list_due import match_todo_list, resolve_due
 from .internet_lookup import (
     collapse_whitespace,
     extract_page_text,
@@ -1618,7 +1618,10 @@ class ManageListTool(AiSubscriptionAssistTool):
             ): str,
             vol.Optional(
                 "entity_id",
-                description="Todo list entity_id (for todo domain). If not provided, uses shopping_list.",
+                description=(
+                    "The to-do list: its name as shown to you (e.g. 'Groceries') "
+                    "or its entity_id. If not provided, uses the shopping list."
+                ),
             ): str,
             vol.Optional(
                 "due",
@@ -1677,9 +1680,23 @@ class ManageListTool(AiSubscriptionAssistTool):
             if not entity_id:
                 return {"error": "No todo/shopping list entity found. Provide entity_id."}
 
-            # Validate entity exists
+            # Accept a list name, or a guessed entity_id, as well as a real one.
             if not hass.states.get(entity_id):
-                return {"error": f"Entity {entity_id} not found"}
+                todo_lists = [
+                    (state.entity_id, state.name)
+                    for state in hass.states.async_all("todo")
+                    if self._is_entity_allowed(hass, state.entity_id)
+                ]
+                try:
+                    resolved = match_todo_list(entity_id, todo_lists)
+                except ValueError as err:
+                    return {"error": str(err)}
+                if resolved is None:
+                    return {
+                        "error": f"No to-do list named {entity_id}",
+                        "available_lists": [name for _eid, name in todo_lists],
+                    }
+                entity_id = resolved
             if not self._is_entity_allowed(hass, entity_id):
                 return {"error": f"Entity {entity_id} is not exposed"}
 
