@@ -7,10 +7,10 @@ Use subscription-backed LLMs (OAuth) as **Home Assistant Assist conversation age
 - **OpenAI / compatible** via **API key** (metered)
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![GitHub Release](https://img.shields.io/github/v/release/jValdron/ai-subscription-assist)](https://github.com/jValdron/ai-subscription-assist/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/jValdron/ai-subscription-assist-jv)](https://github.com/jValdron/ai-subscription-assist-jv/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jValdron&repository=ai-subscription-assist&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jValdron&repository=ai-subscription-assist-jv&category=integration)
 
 
 
@@ -141,7 +141,7 @@ You can install via HACS (recommended) or manually.
 
 1. Home Assistant → **HACS**
 2. **⋮ → Custom repositories**
-3. Add `jValdron/ai-subscription-assist` as **Integration**
+3. Add `jValdron/ai-subscription-assist-jv` as **Integration**
 4. Install **AI Subscription Assist**
 5. Restart Home Assistant
 
