@@ -16,7 +16,7 @@
     "panel_custom",
     "stt"
   ],
-  "documentation": "https://github.com/FezVrasta/ai-subscription-assist",
+  "documentation": "https://github.com/jValdron/ai-subscription-assist",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "requirements": [
@@ -25,5 +25,5 @@
     "voluptuous-openapi==0.4.1"
   ],
   "version": "1.4.3",
-  "issue_tracker": "https://github.com/FezVrasta/ai-subscription-assist/issues"
+  "issue_tracker": "https://github.com/jValdron/ai-subscription-assist/issues"
 }
