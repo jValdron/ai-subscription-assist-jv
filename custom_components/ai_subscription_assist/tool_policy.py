@@ -13,7 +13,6 @@ PRIVILEGED_TOOL_NAMES: frozenset[str] = frozenset(
         "call_service",
         "send_notification",
         "get_error_log",
-        "manage_list",
     }
 )
 

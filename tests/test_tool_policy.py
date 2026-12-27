@@ -62,3 +62,11 @@ def test_normalize_non_yolo_strips_privileged() -> None:
 def test_normalize_none_uses_default_policy() -> None:
     normalized = normalize_enabled_tool_names(None, ALL_TOOLS, yolo_mode=False)
     assert normalized == ["set_model", "get_history"]
+
+
+def test_manage_list_is_not_privileged() -> None:
+    # It only touches exposed to-do lists, so it must survive saving without yolo.
+    assert "manage_list" not in PRIVILEGED_TOOL_NAMES
+    assert normalize_enabled_tool_names(
+        ["manage_list"], ["manage_list", "call_service"], yolo_mode=False
+    ) == ["manage_list"]
